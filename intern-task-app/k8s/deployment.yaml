@@ -39,7 +39,12 @@ spec:
               port: http
             initialDelaySeconds: 5
             periodSeconds: 10
-            failureThreshold: 3
+            # app.py is single-threaded: one idle connection (e.g. a browser
+            # pre-connect) blocks /healthz. Tolerate ~60s of that before
+            # restarting; readiness stays strict so a blocked pod just stops
+            # receiving traffic.
+            timeoutSeconds: 5
+            failureThreshold: 6
           resources:
             requests:
               cpu: 25m
